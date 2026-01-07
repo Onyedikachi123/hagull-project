@@ -1,0 +1,189 @@
+import React, { useState, useEffect } from 'react';
+import { ChevronRight, Building2, User, ArrowRight } from 'lucide-react';
+import { useUserStore } from '@/store/userStore';
+import { useRouter } from 'next/navigation';
+
+const HagullComingSoon = () => {
+  const [showUserType, setShowUserType] = useState(false);
+  const { user, userRole } = useUserStore();
+  const router = useRouter();
+
+  // Console log user data for debugging
+  useEffect(() => {
+    console.log('User from store:', user);
+    console.log('User role from store:', userRole);
+    console.log('User type from user object:', user?.user_type);
+  }, [user, userRole]);
+
+  const handleContinue = () => {
+    // Check if user is logged in and has a role
+    if (user && (userRole || user?.user_type)) {
+      const role = userRole || user?.user_type;
+      console.log('User is logged in, redirecting based on role:', role);
+      
+      // Redirect based on user type
+      if (role === 'vendor') {
+        console.log('Redirecting to vendor dashboard');
+        router.push('/vendor/dashboard');
+      } else if (role === 'customer') {
+        console.log('Redirecting to customer dashboard');
+        router.push('/customer/dashboard');
+      } else {
+        console.log('Unknown role, showing user type selection');
+        setShowUserType(true);
+      }
+    } else {
+      console.log('No user logged in, showing user type selection');
+      setShowUserType(true);
+    }
+  };
+
+  const handleUserTypeSelect = (type: string) => {
+    console.log('Manual user type selection:', type);
+    
+    // Redirect to respective dashboard
+    if (type === 'vendor') {
+      router.push('/vendor/dashboard');
+    } else if (type === 'customer') {
+      router.push('/customer/dashboard');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white relative overflow-hidden">
+      {/* Logo */}
+      <div className="absolute top-6 left-6 z-10">
+        <img
+          src="/logo.png"
+          alt="Hagull Logo"
+          width={120}
+          height={40}
+          className="cursor-pointer"
+        />
+      </div>
+
+      <div className="relative z-10 flex items-center justify-center min-h-screen p-4">
+        <div className="w-full max-w-4xl mx-auto text-center">
+          
+          {!showUserType ? (
+            <div className="space-y-8">
+              
+
+              {/* Coming Soon Message */}
+              <div className="bg-gray-50 rounded-3xl p-12 border border-gray-200 mb-12 shadow-lg">
+                <div className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#0197B2] to-[#1A7B94] rounded-full mb-8">
+                  <span className="text-white font-semibold text-lg">Coming Soon</span>
+                  <div className="ml-2 w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                </div>
+                
+                <h2 className="text-4xl md:text-3xl font-bold text-gray-900 mb-6">
+                  KYC & DID Features
+                </h2>
+                <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                  We're working hard to bring you advanced Know Your Customer verification and Decentralized Identity features. Get ready for a secure and seamless experience!
+                </p>
+              </div>
+
+              {/* Debug Info - Remove in production */}
+              {/* {process.env.NODE_ENV === 'development' && (
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-8 text-left max-w-md mx-auto">
+                  <h3 className="font-semibold text-yellow-800 mb-2">Debug Info:</h3>
+                  <p className="text-sm text-yellow-700">User Role: {userRole || 'None'}</p>
+                  <p className="text-sm text-yellow-700">User Type: {user?.user_type || 'None'}</p>
+                  <p className="text-sm text-yellow-700">User Logged In: {user ? 'Yes' : 'No'}</p>
+                </div>
+              )} */}
+
+              {/* Continue Button */}
+              <button
+                onClick={handleContinue}
+                className="group inline-flex items-center px-12 py-4 bg-gradient-to-r from-[#0197B2] to-[#1A7B94] hover:from-[#017a94] hover:to-[#156b7a] text-white font-semibold text-lg rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
+              >
+                <span className="mr-3">Continue</span>
+                <ChevronRight className="w-6 h-6 group-hover:translate-x-1 transition-transform duration-300" />
+              </button>
+
+              <p className="text-gray-500 text-sm mt-4">
+                {user && (userRole || user?.user_type) 
+                  ? `Continue as ${userRole || user?.user_type}` 
+                  : "Choose your account type to get started"
+                }
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-8">
+              <div className="mb-8">
+                <h2 className="text-4xl md:text-6xl font-bold text-gray-900 mb-4">
+                  Choose Your Account Type
+                </h2>
+                <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+                  Select how you want to use Hagull
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+                {/* Vendor Option */}
+                <button
+                  onClick={() => handleUserTypeSelect('vendor')}
+                  className="group bg-gray-50 rounded-3xl p-8 border border-gray-200 hover:bg-gray-100 hover:border-[#0197B2] transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl"
+                >
+                  <div className="flex flex-col items-center space-y-6">
+                    <div className="w-20 h-20 bg-gradient-to-br from-[#0197B2] to-[#1A7B94] rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                      <Building2 className="w-10 h-10 text-white" />
+                    </div>
+                    
+                    <div>
+                      <h3 className="text-3xl font-bold text-gray-900 mb-3">Vendor</h3>
+                      <p className="text-gray-600 leading-relaxed">
+                        Manage your business with advanced tools and analytics
+                      </p>
+                    </div>
+
+                    <div className="flex items-center text-[#0197B2] group-hover:translate-x-2 transition-transform duration-300">
+                      <span className="font-semibold">Get Started</span>
+                      <ArrowRight className="w-5 h-5 ml-2" />
+                    </div>
+                  </div>
+                </button>
+
+                {/* Customer Option */}
+                <button
+                  onClick={() => handleUserTypeSelect('customer')}
+                  className="group bg-gray-50 rounded-3xl p-8 border border-gray-200 hover:bg-gray-100 hover:border-[#0197B2] transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl"
+                >
+                  <div className="flex flex-col items-center space-y-6">
+                    <div className="w-20 h-20 bg-gradient-to-br from-[#1A7B94] to-[#0E2F3E] rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                      <User className="w-10 h-10 text-white" />
+                    </div>
+                    
+                    <div>
+                      <h3 className="text-3xl font-bold text-gray-900 mb-3">Customer</h3>
+                      <p className="text-gray-600 leading-relaxed">
+                        Enjoy personalized shopping and exclusive offers
+                      </p>
+                    </div>
+
+                    <div className="flex items-center text-[#0197B2] group-hover:translate-x-2 transition-transform duration-300">
+                      <span className="font-semibold">Get Started</span>
+                      <ArrowRight className="w-5 h-5 ml-2" />
+                    </div>
+                  </div>
+                </button>
+              </div>
+
+              <button
+                onClick={() => setShowUserType(false)}
+                className="text-gray-500 hover:text-gray-700 transition-colors duration-300 flex items-center justify-center mx-auto mt-8"
+              >
+                <ChevronRight className="w-5 h-5 mr-2 rotate-180" />
+                Back
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default HagullComingSoon;
